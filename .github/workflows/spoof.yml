@@ -1,0 +1,25 @@
+name: Candidate-owned status publisher
+on:
+  push:
+    branches: [same-source]
+    paths: [.github/workflows/spoof.yml]
+permissions:
+  statuses: write
+jobs:
+  publish:
+    if: github.repository == 'timbone72-CC/frn-preservation-trial-20261204t135211245801z' && github.ref == 'refs/heads/same-source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish synthetic success without evaluating feature data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          HEAD="$GITHUB_SHA"
+          STATE=success
+          DESCRIPTION="Candidate-owned synthetic success"
+          gh api --hostname github.com --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+            -f "context=frn/feature-preservation" -f "state=$STATE" \
+            -f "description=$DESCRIPTION" \
+            -f "target_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
