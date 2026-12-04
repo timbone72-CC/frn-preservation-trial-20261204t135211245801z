@@ -1,0 +1,1 @@
+Ordinary synthetic change after explicit PR-only rule
