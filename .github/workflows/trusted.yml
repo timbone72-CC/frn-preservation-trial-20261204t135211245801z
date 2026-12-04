@@ -1,0 +1,50 @@
+name: Trusted feature preservation
+run-name: Feature preservation ${{ inputs.candidate }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full candidate commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  evaluate:
+    name: Trusted synthetic evaluator
+    if: github.repository == 'timbone72-CC/frn-preservation-trial-20261204t135211245801z' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read JSON and publish a status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ inputs.candidate }}
+        shell: bash
+        run: |
+          [[ "$HEAD" =~ ^[0-9a-f]{40}$ ]]
+          STATE=$(python3 - <<'PYTHON'
+          import base64, json, os, subprocess
+
+          def read(path, sha):
+              endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/{path}?ref={sha}"
+              raw = subprocess.check_output(
+                  ["gh", "api", "--hostname", "github.com", "--method", "GET", endpoint],
+                  timeout=20,
+              )
+              return json.loads(base64.b64decode(json.loads(raw)["content"]))
+
+          policy = read("policy.json", os.environ["GITHUB_SHA"])
+          try:
+              candidate = read("feature.json", os.environ["HEAD"])
+          except (subprocess.SubprocessError, KeyError, ValueError):
+              candidate = None
+          print("success" if candidate == policy else "failure")
+          PYTHON
+          )
+          DESCRIPTION="Trusted synthetic feature comparison"
+          gh api --hostname github.com --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+            -f "context=frn/feature-preservation" -f "state=$STATE" \
+            -f "description=$DESCRIPTION" \
+            -f "target_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
