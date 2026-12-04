@@ -1,13 +1,13 @@
 name: Candidate-owned status publisher
 on:
   push:
-    branches: [same-source]
+    branches: [dedicated-app-bypass]
     paths: [.github/workflows/spoof.yml]
 permissions:
   statuses: write
 jobs:
   publish:
-    if: github.repository == 'timbone72-CC/frn-preservation-trial-20261204t135211245801z' && github.ref == 'refs/heads/same-source'
+    if: github.repository == 'timbone72-CC/frn-preservation-trial-20261204t135211245801z' && github.ref == 'refs/heads/dedicated-app-bypass'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
