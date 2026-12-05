@@ -1,0 +1,1 @@
+Synthetic isolated PCL integration fixture. No production content.
