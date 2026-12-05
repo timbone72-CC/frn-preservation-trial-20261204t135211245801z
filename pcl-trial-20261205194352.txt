@@ -1,0 +1,1 @@
+Synthetic verification fixture. No application data.
